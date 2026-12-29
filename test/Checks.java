@@ -24,6 +24,16 @@ public class Checks {
       assert new HashSet<>(found).size() == count;
       assert !engine.accept(new Engine.Event(11, "x", "a", "late"));
     }
+    // Equal-time events arrive backwards. IDs must break ties within each key.
+    var keyed = new Engine(List.of("open", "close"), 0);
+    assert keyed.accept(new Engine.Event(7, "x", "close", "c"));
+    assert keyed.accept(new Engine.Event(7, "y", "open", "b"));
+    assert keyed.accept(new Engine.Event(7, "x", "open", "a"));
+    assert keyed.advance(6).isEmpty();
+    assert keyed.advance(7).equals(List.of(List.of("a", "c")));
+    assert keyed.advance(7).isEmpty();
+    assert keyed.accept(new Engine.Event(8, "y", "close", "d"));
+    assert keyed.advance(8).isEmpty();
     System.out.println("All assertions passed");
   }
 }
